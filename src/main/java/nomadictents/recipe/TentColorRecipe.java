@@ -2,15 +2,15 @@ package nomadictents.recipe;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
@@ -20,24 +20,20 @@ import nomadictents.registries.NTDataComponents;
 import nomadictents.registries.NTRecipeRegistry;
 import org.jetbrains.annotations.NotNull;
 
-import net.minecraft.core.HolderLookup;
-
 public class TentColorRecipe extends ShapedRecipe {
 
     private final DyeColor color;
-    private final ShapedRecipePattern pattern;
-    private final ItemStack result;
+    private final ItemStackTemplate result;
 
-    public TentColorRecipe(String group, CraftingBookCategory category, ShapedRecipePattern pattern, ItemStack result, DyeColor color) {
-        super(group, category, pattern, outputItemWithColor(result, color));
-        this.pattern = pattern;
-        this.result = outputItemWithColor(result, color);
+    public TentColorRecipe(Recipe.CommonInfo commonInfo, CraftingRecipe.CraftingBookInfo bookInfo, ShapedRecipePattern pattern, ItemStackTemplate result, DyeColor color) {
+        super(commonInfo, bookInfo, pattern, outputItemWithColor(result, color));
+        this.result = result;
         this.color = color;
     }
 
-    private static ItemStack outputItemWithColor(final ItemStack itemStack, final DyeColor color) {
-        itemStack.set(NTDataComponents.TENT_COLOR.get(), color);
-        return itemStack;
+    private static ItemStackTemplate outputItemWithColor(final ItemStackTemplate template, final DyeColor color) {
+        return new ItemStackTemplate(template.item(), template.count(),
+                DataComponentPatch.builder().set(NTDataComponents.TENT_COLOR.get(), color).build());
     }
 
     @Override
@@ -48,15 +44,7 @@ public class TentColorRecipe extends ShapedRecipe {
                 return true;
             }
             // locate input tent
-            ItemStack tent = ItemStack.EMPTY;
-            for (int i = 0; i < input.size(); i++) {
-                ItemStack stack = input.getItem(i);
-                if (stack.getItem() instanceof TentItem) {
-                    tent = stack;
-                    break;
-                }
-            }
-            
+            ItemStack tent = findTent(input);
             if (!tent.isEmpty()) {
                 // ensure input tent color is white
                 DyeColor tentColor = tent.getOrDefault(NTDataComponents.TENT_COLOR.get(), DyeColor.WHITE);
@@ -68,32 +56,33 @@ public class TentColorRecipe extends ShapedRecipe {
 
     @NotNull
     @Override
-    public ItemStack assemble(@NotNull CraftingInput input, @NotNull HolderLookup.Provider registryAccess) {
-        ItemStack result = super.assemble(input, registryAccess);
-
-        // locate input tent
-        ItemStack tent = ItemStack.EMPTY;
-        for (int i = 0; i < input.size(); i++) {
-            ItemStack stack = input.getItem(i);
-            if (stack.getItem() instanceof TentItem) {
-                tent = stack;
-                break;
-            }
-        }
-
+    public ItemStack assemble(@NotNull CraftingInput input) {
+        ItemStack result = super.assemble(input);
         // copy input components to result with color information
+        ItemStack tent = findTent(input);
         if (!tent.isEmpty()) {
             result = tent.copy();
             result.set(NTDataComponents.TENT_COLOR.get(), this.color);
         }
-
         return result;
+    }
+
+    private static ItemStack findTent(CraftingInput input) {
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack stack = input.getItem(i);
+            if (stack.getItem() instanceof TentItem) {
+                return stack;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     @NotNull
     @Override
-    public RecipeSerializer<?> getSerializer() {
-        return NTRecipeRegistry.TENT_COLOR_RECIPE_SERIALIZER.get();
+    @SuppressWarnings("unchecked")
+    public RecipeSerializer<ShapedRecipe> getSerializer() {
+        // ShapedRecipe fixes the serializer type, the registered serializer is for this subclass
+        return (RecipeSerializer<ShapedRecipe>) (RecipeSerializer<?>) NTRecipeRegistry.TENT_COLOR_RECIPE_SERIALIZER.get();
     }
 
     public DyeColor getColor() {
@@ -104,41 +93,33 @@ public class TentColorRecipe extends ShapedRecipe {
         return pattern;
     }
 
-    public ItemStack result() {
+    /** @return the recipe result as defined in the recipe JSON, before the color is applied */
+    public ItemStackTemplate result() {
         return result;
     }
 
-    public static class Serializer implements RecipeSerializer<TentColorRecipe> {
-        public static final String CATEGORY = "tent_color";
+    public static final String CATEGORY = "tent_color";
 
-        private static final MapCodec<TentColorRecipe> CODEC = RecordCodecBuilder.mapCodec(
-                instance -> instance.group(
-                        com.mojang.serialization.Codec.STRING.optionalFieldOf("group", "").forGetter(ShapedRecipe::getGroup),
-                        CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(ShapedRecipe::category),
-                        ShapedRecipePattern.MAP_CODEC.forGetter(TentColorRecipe::pattern),
-                        ItemStack.STRICT_CODEC.fieldOf("result").forGetter(TentColorRecipe::result),
-                        StringRepresentable.fromEnum(DyeColor::values).fieldOf("color").forGetter(TentColorRecipe::getColor)
-                ).apply(instance, TentColorRecipe::new)
-        );
+    public static final MapCodec<TentColorRecipe> CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    Recipe.CommonInfo.MAP_CODEC.forGetter(r -> r.commonInfo),
+                    CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(r -> r.bookInfo),
+                    ShapedRecipePattern.MAP_CODEC.forGetter(TentColorRecipe::pattern),
+                    ItemStackTemplate.CODEC.fieldOf("result").forGetter(TentColorRecipe::result),
+                    DyeColor.CODEC.fieldOf("color").forGetter(TentColorRecipe::getColor)
+            ).apply(instance, TentColorRecipe::new)
+    );
 
-        private static final StreamCodec<RegistryFriendlyByteBuf, TentColorRecipe> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.STRING_UTF8, ShapedRecipe::getGroup,
-                CraftingBookCategory.STREAM_CODEC, ShapedRecipe::category,
-                ShapedRecipePattern.STREAM_CODEC, TentColorRecipe::pattern,
-                ItemStack.STREAM_CODEC, TentColorRecipe::result,
-                ByteBufCodecs.idMapper(DyeColor::byId, DyeColor::getId),
-                TentColorRecipe::getColor,
-                TentColorRecipe::new
-        );
+    public static final StreamCodec<RegistryFriendlyByteBuf, TentColorRecipe> STREAM_CODEC = StreamCodec.composite(
+            Recipe.CommonInfo.STREAM_CODEC, r -> r.commonInfo,
+            CraftingRecipe.CraftingBookInfo.STREAM_CODEC, r -> r.bookInfo,
+            ShapedRecipePattern.STREAM_CODEC, TentColorRecipe::pattern,
+            ItemStackTemplate.STREAM_CODEC, TentColorRecipe::result,
+            DyeColor.STREAM_CODEC, TentColorRecipe::getColor,
+            TentColorRecipe::new
+    );
 
-        @Override
-        public MapCodec<TentColorRecipe> codec() {
-            return CODEC;
-        }
-
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, TentColorRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+    public static RecipeSerializer<TentColorRecipe> createSerializer() {
+        return new RecipeSerializer<>(CODEC, STREAM_CODEC);
     }
 }

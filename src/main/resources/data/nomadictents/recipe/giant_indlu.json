@@ -7,15 +7,9 @@
     "WWW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:indlu_section"
-    },
-    "C": {
-      "item": "nomadictents:obsidian_crossbeams"
-    },
-    "T": {
-      "item": "nomadictents:large_indlu"
-    }
+    "W": "nomadictents:indlu_section",
+    "C": "nomadictents:obsidian_crossbeams",
+    "T": "nomadictents:large_indlu"
   },
   "result": {
     "count": 1,

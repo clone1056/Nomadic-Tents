@@ -3,12 +3,8 @@
   "category": "misc",
   "pattern": ["FSF", "FSF", "FSF"],
   "key": {
-    "F": {
-      "tag": "minecraft:leaves"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "F": "#minecraft:leaves",
+    "S": "#c:rods/wooden"
   },
   "result": {
     "count": 1,

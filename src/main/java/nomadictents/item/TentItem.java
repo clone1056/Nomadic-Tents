@@ -8,14 +8,16 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.core.cauldron.CauldronInteractions;
+import java.util.function.Consumer;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
@@ -59,10 +61,10 @@ public class TentItem extends Item {
         // only interact when item stack has color other than white
         if (!itemStack.has(NTDataComponents.TENT_COLOR.get())
                 || itemStack.get(NTDataComponents.TENT_COLOR.get()) == DyeColor.WHITE) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             // replace item with white color information
             ItemStack replace = itemStack.copy();
             replace.set(NTDataComponents.TENT_COLOR.get(), DyeColor.WHITE);
@@ -70,7 +72,7 @@ public class TentItem extends Item {
             // reduce cauldron fill level
             LayeredCauldronBlock.lowerFillLevel(state, level, pos);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     };
 
     public TentItem(TentType type, TentSize width, Properties properties) {
@@ -78,7 +80,7 @@ public class TentItem extends Item {
         this.type = type;
         this.size = width;
 
-        CauldronInteraction.WATER.map().put(this, WASH_TENT);
+        CauldronInteractions.WATER.put(this, WASH_TENT);
     }
 
     /*
@@ -89,21 +91,21 @@ public class TentItem extends Item {
     */
 
     @Override
-    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, List<Component> list, @NotNull TooltipFlag flag) {
-        list.add(Component.translatable("item.nomadictents.tent.tooltip").withStyle(this.size.getColor()));
+    public void appendHoverText(@NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull TooltipDisplay display, @NotNull Consumer<Component> list, @NotNull TooltipFlag flag) {
+        list.accept(Component.translatable("item.nomadictents.tent.tooltip").withStyle(this.size.getColor()));
         if (this.type == TentType.SHAMIYANA || stack.has(NTDataComponents.TENT_COLOR.get())) {
             DyeColor color = stack.getOrDefault(NTDataComponents.TENT_COLOR.get(), DyeColor.WHITE);
             String translationKey = "item.minecraft.firework_star." + color.getSerializedName();
-            list.add(Component.translatable(translationKey));
+            list.accept(Component.translatable(translationKey));
         }
-        if (flag.isAdvanced() || net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+        if (flag.isAdvanced() || flag.hasShiftDown()) {
             // layer tooltip
             byte layers = stack.getOrDefault(NTDataComponents.TENT_LAYERS.get(), (int) TentLayers.MIN).byteValue();
             byte maxLayers = TentLayers.getMaxLayers(this.size);
-            list.add(Component.translatable("item.nomadictents.tent.tooltip.layer", layers, maxLayers).withStyle(ChatFormatting.GRAY));
+            list.accept(Component.translatable("item.nomadictents.tent.tooltip.layer", layers, maxLayers).withStyle(ChatFormatting.GRAY));
             // ID tooltip
             int id = stack.getOrDefault(NTDataComponents.TENT_ID.get(), 0);
-            list.add(Component.translatable("item.nomadictents.tent.tooltip.id", id).withStyle(ChatFormatting.GRAY));
+            list.accept(Component.translatable("item.nomadictents.tent.tooltip.id", id).withStyle(ChatFormatting.GRAY));
         }
     }
 
@@ -123,14 +125,14 @@ public class TentItem extends Item {
             context.getPlayer().startUsingItem(context.getHand());
         }
         // client should not run anything else
-        if (context.getLevel().isClientSide) {
+        if (context.getLevel().isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         // cannot place tent inside tent
         if (DynamicDimensionHelper.isInsideTent(context.getLevel())) {
             // send message
             if (context.getPlayer() != null) {
-                context.getPlayer().displayClientMessage(Component.translatable("tent.build.deny.inside_tent"), true);
+                context.getPlayer().sendOverlayMessage(Component.translatable("tent.build.deny.inside_tent"));
             }
             return InteractionResult.PASS;
         }
@@ -138,7 +140,7 @@ public class TentItem extends Item {
         if (NTConfig.CONFIG.isDimensionBlacklist(context.getLevel())) {
             // send message
             if (context.getPlayer() != null) {
-                context.getPlayer().displayClientMessage(Component.translatable("tent.build.deny.dimension"), true);
+                context.getPlayer().sendOverlayMessage(Component.translatable("tent.build.deny.dimension"));
             }
             return InteractionResult.PASS;
         }
@@ -165,7 +167,7 @@ public class TentItem extends Item {
             } else {
                 // send message
                 if (context.getPlayer() != null) {
-                    context.getPlayer().displayClientMessage(Component.translatable("tent.build.deny.space"), true);
+                    context.getPlayer().sendOverlayMessage(Component.translatable("tent.build.deny.space"));
                 }
             }
         }
@@ -179,9 +181,9 @@ public class TentItem extends Item {
     }
 
     @Override
-    public void releaseUsing(@NotNull ItemStack stack, Level level, @NotNull LivingEntity entity, int duration) {
-        if (level.isClientSide) {
-            return;
+    public boolean releaseUsing(@NotNull ItemStack stack, Level level, @NotNull LivingEntity entity, int duration) {
+        if (level.isClientSide()) {
+            return false;
         }
         // locate door frame
         if (stack.has(NTDataComponents.DOOR_POS) && stack.has(NTDataComponents.DOOR_DIRECTION)) {
@@ -202,12 +204,13 @@ public class TentItem extends Item {
                 }
             }
         }
+        return true;
     }
 
     @Override
     public void onUseTick(Level level, @NotNull LivingEntity entity, @NotNull ItemStack stack, int duration) {
         // delay between updates
-        if (level.isClientSide || duration % 5 != 1) {
+        if (level.isClientSide() || duration % 5 != 1) {
             return;
         }
         // locate selected block
@@ -242,7 +245,7 @@ public class TentItem extends Item {
                 cancelTent(stack, level, pos);
                 // send message
                 if (entity instanceof Player) {
-                    ((Player) entity).displayClientMessage(Component.translatable("tent.build.deny.space"), true);
+                    ((Player) entity).sendOverlayMessage(Component.translatable("tent.build.deny.space"));
                 }
             }
         }
@@ -253,8 +256,8 @@ public class TentItem extends Item {
 
     @NotNull
     @Override
-    public UseAnim getUseAnimation(@NotNull ItemStack stack) {
-        return UseAnim.BOW;
+    public ItemUseAnimation getUseAnimation(@NotNull ItemStack stack) {
+        return ItemUseAnimation.BOW;
     }
 
     @NotNull

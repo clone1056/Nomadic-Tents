@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -51,7 +51,7 @@ public class NTConfig {
         builder.push("dimension");
         RESPAWN_DIMENSION = builder
                 .comment("The dimension in which players will respawn from the tent dimension as needed")
-                .define("overworld", Level.OVERWORLD.location().toString());
+                .define("overworld", Level.OVERWORLD.identifier().toString());
         PORTAL_COOLDOWN = builder
                 .comment("The number of ticks before an entity can use a tent door again")
                 .defineInRange("portal_cooldown", 60, 1, 300);
@@ -110,7 +110,7 @@ public class NTConfig {
      * @return the Block to use in a tent platform (floor)
      **/
     public Block getFloorBlock() {
-        Block floor = BuiltInRegistries.BLOCK.get(ResourceLocation.tryParse(FLOOR_BLOCK.get()));
+        Block floor = BuiltInRegistries.BLOCK.getValue(Identifier.tryParse(FLOOR_BLOCK.get()));
         // if floor block is not found, default to dirt
         if (floor == null) {
             floor = Blocks.DIRT;
@@ -119,7 +119,7 @@ public class NTConfig {
     }
 
     public ResourceKey<Level> getRespawnDimension() {
-        ResourceLocation respawn = ResourceLocation.tryParse(RESPAWN_DIMENSION.get());
+        Identifier respawn = Identifier.tryParse(RESPAWN_DIMENSION.get());
         if (null == respawn) {
             return Level.OVERWORLD;
         }
@@ -132,7 +132,7 @@ public class NTConfig {
      **/
     public boolean isDimensionBlacklist(final Level level) {
         List<? extends String> blacklist = DIMENSION_BLACKLIST.get();
-        ResourceLocation id = level.dimension().location();
+        Identifier id = level.dimension().identifier();
         // check dimension id or mod id
         return blacklist.contains(id.toString()) || blacklist.contains(id.getNamespace() + ":" + WILDCARD);
     }

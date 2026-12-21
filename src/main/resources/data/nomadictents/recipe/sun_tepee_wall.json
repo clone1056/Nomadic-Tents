@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:blank_tepee_wall"
-    },
-    {
-      "item": "minecraft:gold_nugget"
-    }
+    "nomadictents:blank_tepee_wall",
+    "minecraft:gold_nugget"
   ],
   "result": {
     "count": 1,

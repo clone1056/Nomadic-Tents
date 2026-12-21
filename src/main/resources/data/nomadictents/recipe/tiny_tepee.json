@@ -7,9 +7,7 @@
     "W W"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:tepee_section"
-    }
+    "W": "nomadictents:tepee_section"
   },
   "result": {
     "count": 1,

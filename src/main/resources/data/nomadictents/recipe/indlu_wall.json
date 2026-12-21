@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:indlu_section"
-    }
+    "nomadictents:indlu_section"
   ],
   "result": {
     "count": 1,

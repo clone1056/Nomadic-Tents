@@ -3,7 +3,7 @@ package nomadictents.block;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -75,21 +75,21 @@ public class TepeeBlock extends TentBlock {
     }
 
     public enum Type implements StringRepresentable {
-        BLANK("blank", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "blank_tepee_wall"))),
-        CHANNEL("channel", true, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "channel_tepee_wall"))),
-        CREEPER("creeper", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "creeper_tepee_wall"))),
-        DREAMCATCHER("dreamcatcher", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "dreamcatcher_tepee_wall"))),
-        EAGLE("eagle", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "eagle_tepee_wall"))),
-        GOLEM("golem", true, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "golem_tepee_wall"))),
-        HOPE("hope", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "hope_tepee_wall"))),
-        MAGIC("magic", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "magic_tepee_wall"))),
-        RADIAL("radial", true, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "radial_tepee_wall"))),
-        RAIN("rain", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "rain_tepee_wall"))),
-        SPACE("space", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "space_tepee_wall"))),
-        SUN("sun", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "sun_tepee_wall"))),
-        TRIFORCE("triforce", false, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "triforce_tepee_wall"))),
-        WEDGE("wedge", true, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "wedge_tepee_wall"))),
-        ZIGZAG("zigzag", true, () -> BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "zigzag_tepee_wall")));
+        BLANK("blank", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "blank_tepee_wall"))),
+        CHANNEL("channel", true, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "channel_tepee_wall"))),
+        CREEPER("creeper", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "creeper_tepee_wall"))),
+        DREAMCATCHER("dreamcatcher", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "dreamcatcher_tepee_wall"))),
+        EAGLE("eagle", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "eagle_tepee_wall"))),
+        GOLEM("golem", true, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "golem_tepee_wall"))),
+        HOPE("hope", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "hope_tepee_wall"))),
+        MAGIC("magic", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "magic_tepee_wall"))),
+        RADIAL("radial", true, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "radial_tepee_wall"))),
+        RAIN("rain", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "rain_tepee_wall"))),
+        SPACE("space", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "space_tepee_wall"))),
+        SUN("sun", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "sun_tepee_wall"))),
+        TRIFORCE("triforce", false, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "triforce_tepee_wall"))),
+        WEDGE("wedge", true, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "wedge_tepee_wall"))),
+        ZIGZAG("zigzag", true, () -> BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "zigzag_tepee_wall")));
 
         private final String name;
         private final boolean isPattern;

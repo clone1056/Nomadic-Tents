@@ -7,18 +7,10 @@
     "E  "
   ],
   "key": {
-    "S": {
-      "item": "minecraft:cobblestone"
-    },
-    "E": {
-      "item": "minecraft:emerald"
-    },
-    "K": {
-      "item": "minecraft:stick"
-    },
-    "C": {
-      "item": "nomadictents:tent_canvas"
-    }
+    "S": "minecraft:cobblestone",
+    "E": "minecraft:emerald",
+    "K": "minecraft:stick",
+    "C": "nomadictents:tent_canvas"
   },
   "result": {
     "count": 1,

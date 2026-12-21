@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:blank_tepee_wall"
-    },
-    {
-      "item": "minecraft:redstone"
-    }
+    "nomadictents:blank_tepee_wall",
+    "minecraft:redstone"
   ],
   "result": {
     "count": 1,

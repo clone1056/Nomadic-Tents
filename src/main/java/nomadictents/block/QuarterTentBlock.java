@@ -2,7 +2,7 @@ package nomadictents.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -37,7 +37,7 @@ public class QuarterTentBlock extends DoubleTentBlock {
      */
     @Nullable
     @Override
-    public BlockState getTentBlock(BlockState stateIn, LevelAccessor level, BlockPos pos) {
+    public BlockState getTentBlock(BlockState stateIn, LevelReader level, BlockPos pos) {
         if (stateIn != null) {
             boolean above = level.getBlockState(pos.below(1)).getBlock() == this
                     && level.getBlockState(pos.below(2)).getBlock() != this;

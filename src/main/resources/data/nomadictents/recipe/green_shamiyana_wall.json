@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:white_shamiyana_wall"
-    },
-    {
-      "tag": "c:dyes/green"
-    }
+    "nomadictents:white_shamiyana_wall",
+    "#c:dyes/green"
   ],
   "result": {
     "count": 1,

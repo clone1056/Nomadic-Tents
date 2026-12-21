@@ -6,9 +6,7 @@
     "F"
   ],
   "key": {
-    "F": {
-      "tag": "minecraft:wool"
-    }
+    "F": "#minecraft:wool"
   },
   "result": {
     "count": 1,

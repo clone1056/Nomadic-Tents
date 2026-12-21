@@ -1,0 +1,2 @@
+# Vendored maven artifacts: keep bytes exactly as published so the checksum files stay valid
+* -text

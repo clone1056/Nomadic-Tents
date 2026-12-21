@@ -1,6 +1,9 @@
 package nomadictents.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.LevelAccessor;
@@ -35,8 +38,7 @@ public class DoubleTentBlock extends TentBlock {
     }
 
     @Override
-    public BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor levelIn,
-                                  BlockPos currentPos, BlockPos facingPos) {
+    protected BlockState updateShape(BlockState stateIn, LevelReader levelIn, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random) {
         return getTentBlock(stateIn, levelIn, currentPos);
     }
 
@@ -49,7 +51,7 @@ public class DoubleTentBlock extends TentBlock {
      * @return the adjusted tent block state, or null if stateIn was null
      */
     @Nullable
-    public BlockState getTentBlock(BlockState stateIn, LevelAccessor level, BlockPos pos) {
+    public BlockState getTentBlock(BlockState stateIn, LevelReader level, BlockPos pos) {
         if (stateIn != null) {
             boolean above = level.getBlockState(pos.below(1)).getBlock() == this
                     && level.getBlockState(pos.below(2)).getBlock() != this;

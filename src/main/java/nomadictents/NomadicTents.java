@@ -1,7 +1,7 @@
 package nomadictents;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
@@ -30,7 +30,7 @@ public class NomadicTents {
 
     // Note: move to a different class when/if you have other tags or start moving to use data generation.
     // No sense in having a separate class now, but it'll make things neater later.
-    public static final TagKey<Block> TENT_BOUNDARIES = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(MOD_ID, "tent_boundaries"));
+    public static final TagKey<Block> TENT_BOUNDARIES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(MOD_ID, "tent_boundaries"));
 
     public NomadicTents(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, NTConfig.SPEC);
@@ -47,7 +47,7 @@ public class NomadicTents {
         NeoForge.EVENT_BUS.register(NTEvents.ForgeHandler.class);
 
         // client-side registry
-        if (FMLEnvironment.dist.isClient()) {
+        if (FMLEnvironment.getDist().isClient()) {
             try {
                 modBus.register(NTClientEvents.ModHandler.class);
             } catch (final Exception e) {

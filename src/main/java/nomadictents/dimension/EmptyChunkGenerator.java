@@ -10,11 +10,12 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -49,7 +50,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 
     // We can define the dimension's biome in a json at data/yourmod/worldgen/biome/your_biome
     public static ResourceKey<Biome> TENT_BIOME = ResourceKey.create(Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "tent"));
+            Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "tent"));
 
     // This Codec will need to be registered to the chunk generator registry in Registry
     // during FMLCommonSetupEvent::enqueueWork
@@ -68,7 +69,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 
     // create chunk generator at runtime when dynamic dimension is created
     public EmptyChunkGenerator(MinecraftServer server) {
-        this(new FixedBiomeSource(server.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(TENT_BIOME)));
+        this(new FixedBiomeSource(server.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(TENT_BIOME)));
     }
 
     // create chunk generator when dimension is loaded from the dimension registry on server init
@@ -85,7 +86,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void applyCarvers(@NotNull WorldGenRegion region, long carverSeed, @NotNull RandomState randomState, @NotNull BiomeManager biomeManager, @NotNull StructureManager featureManager, @NotNull ChunkAccess chunkAccess, @NotNull GenerationStep.Carving carvingStep) {
+    public void applyCarvers(@NotNull WorldGenRegion region, long carverSeed, @NotNull RandomState randomState, @NotNull BiomeManager biomeManager, @NotNull StructureManager featureManager, @NotNull ChunkAccess chunkAccess) {
 
     }
 
@@ -122,13 +123,13 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 
     @Override
     public int getBaseHeight(int x, int z, @NotNull Types types, LevelHeightAccessor levelHeightAccessor, @NotNull RandomState randomState) {
-        return levelHeightAccessor.getMinBuildHeight();
+        return levelHeightAccessor.getMinY();
     }
 
     @NotNull
     @Override
     public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor levelHeightAccessor, @NotNull RandomState randomState) {
-        return new NoiseColumn(levelHeightAccessor.getMinBuildHeight(), new BlockState[0]);
+        return new NoiseColumn(levelHeightAccessor.getMinY(), new BlockState[0]);
     }
 
     @Override
@@ -154,7 +155,7 @@ public class EmptyChunkGenerator extends ChunkGenerator {
 
     // create structures
     @Override
-    public void createStructures(@NotNull RegistryAccess registries, @NotNull ChunkGeneratorStructureState randomState, @NotNull StructureManager structures, @NotNull ChunkAccess chunk, @NotNull StructureTemplateManager templates) {
+    public void createStructures(@NotNull RegistryAccess registries, @NotNull ChunkGeneratorStructureState randomState, @NotNull StructureManager structures, @NotNull ChunkAccess chunk, @NotNull StructureTemplateManager templates, @NotNull ResourceKey<Level> levelKey) {
         // no structures
     }
 

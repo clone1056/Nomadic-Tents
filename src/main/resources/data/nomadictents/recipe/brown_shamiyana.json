@@ -7,12 +7,8 @@
     "DDD"
   ],
   "key": {
-    "D": {
-      "tag": "c:dyes/brown"
-    },
-    "T": {
-      "tag": "nomadictents:shamiyana"
-    }
+    "D": "#c:dyes/brown",
+    "T": "#nomadictents:shamiyana"
   },
   "result": {
     "count": 1,

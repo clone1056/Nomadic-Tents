@@ -22,10 +22,10 @@ public class NTCreativeTabRegistry {
                         .title(Component.translatable("itemGroup.nomadictents"))
                         .icon(() -> new ItemStack(NTItemRegistry.TINY_YURT.get()))
                         .displayItems((enabledFeatures, entries)
-                                -> BuiltInRegistries.ITEM.holders()
+                                -> BuiltInRegistries.ITEM.listElements()
                                 .filter(itemReference
-                                        -> itemReference.key().location().getNamespace().equals(NomadicTents.MOD_ID))
-                                .sorted(Comparator.comparing(itemReference -> itemReference.key().location().getPath()))
+                                        -> itemReference.key().identifier().getNamespace().equals(NomadicTents.MOD_ID))
+                                .sorted(Comparator.comparing(itemReference -> itemReference.key().identifier().getPath()))
                                 .map(Holder.Reference::value)
                                 .forEachOrdered(item -> {
                                     entries.accept(item);

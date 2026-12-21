@@ -7,15 +7,9 @@
     "WTW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:shamiyana_section"
-    },
-    "C": {
-      "item": "nomadictents:diamond_crossbeams"
-    },
-    "T": {
-      "item": "nomadictents:giant_shamiyana"
-    }
+    "W": "nomadictents:shamiyana_section",
+    "C": "nomadictents:diamond_crossbeams",
+    "T": "nomadictents:giant_shamiyana"
   },
   "result": {
     "count": 1,

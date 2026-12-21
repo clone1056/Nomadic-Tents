@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:tepee_section"
-    }
+    "nomadictents:tepee_section"
   ],
   "result": {
     "count": 1,

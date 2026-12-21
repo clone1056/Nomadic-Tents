@@ -7,18 +7,10 @@
     "DSD"
   ],
   "key": {
-    "D": {
-      "tag": "minecraft:dirt"
-    },
-    "B": {
-      "tag": "c:storage_blocks/diamond"
-    },
-    "S": {
-      "item": "nomadictents:diamond_tent_shovel"
-    },
-    "T": {
-      "item": "nomadictents:mega_tepee"
-    }
+    "D": "#minecraft:dirt",
+    "B": "#c:storage_blocks/diamond",
+    "S": "nomadictents:diamond_tent_shovel",
+    "T": "nomadictents:mega_tepee"
   },
   "result": {
     "count": 1,

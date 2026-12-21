@@ -4,14 +4,14 @@ import net.commoble.infiniverse.api.InfiniverseAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import nomadictents.NTConfig;
 import nomadictents.NomadicTents;
@@ -83,20 +83,20 @@ public class DynamicDimensionHelper {
         targetWorld.getChunk(new BlockPos((int) targetVec.x, (int) targetVec.y, (int) targetVec.z));
         
         // Calculate motion
-        Vec3i normal = TentPlacer.TENT_DIRECTION.getNormal();
+        Vec3i normal = TentPlacer.TENT_DIRECTION.getUnitVec3i();
         Vec3 targetMotion = entity.getDeltaMovement();
         targetMotion = targetMotion.multiply(normal.getX(), normal.getY(), normal.getZ());
 
         // teleport the entity
-        DimensionTransition transition = new DimensionTransition(
+        TeleportTransition transition = new TeleportTransition(
             targetWorld,
             targetVec,
             targetMotion,
             targetRot,
             entity.getXRot(),
-            DimensionTransition.DO_NOTHING
+            TeleportTransition.DO_NOTHING
         );
-        entity.changeDimension(transition);
+        entity.teleport(transition);
         // portal cooldown
         entity.setPortalCooldown(NTConfig.CONFIG.PORTAL_COOLDOWN.get());
     }
@@ -106,26 +106,26 @@ public class DynamicDimensionHelper {
      * @return true if the world is a tent (the namespace is {@link NomadicTents#MOD_ID})
      */
     public static boolean isInsideTent(final Level level) {
-        return isInsideTent(level.dimension().location());
+        return isInsideTent(level.dimension().identifier());
     }
 
     /**
      * @param dimensionId a world dimension ID
      * @return true if the world is a tent (the namespace is {@link NomadicTents#MOD_ID})
      */
-    public static boolean isInsideTent(final ResourceLocation dimensionId) {
+    public static boolean isInsideTent(final Identifier dimensionId) {
         // if current dimension has mod id, we are inside the tent
         return NomadicTents.MOD_ID.equals(dimensionId.getNamespace());
     }
 
     /**
      * @param server the minecraft server
-     * @return a list of all dimensions that are tents according to {@link #isInsideTent(ResourceLocation)}
+     * @return a list of all dimensions that are tents according to {@link #isInsideTent(Identifier)}
      */
     public static List<ResourceKey<Level>> getTents(final MinecraftServer server) {
         List<ResourceKey<Level>> list = new ArrayList<>();
         for (ResourceKey<Level> world : server.levelKeys()) {
-            if (DynamicDimensionHelper.isInsideTent(world.location())) {
+            if (DynamicDimensionHelper.isInsideTent(world.identifier())) {
                 list.add(world);
             }
         }

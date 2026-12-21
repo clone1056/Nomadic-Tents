@@ -1,0 +1,46 @@
+diff --git a/build.gradle b/build.gradle
+index c325446..a480626 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -3,7 +3,7 @@ plugins {
+ 	id 'eclipse'
+ 	id 'idea'
+ 	id 'maven-publish'
+-	id 'net.neoforged.moddev' version '2.0.+'
++	id 'net.neoforged.moddev' version '2.0.151'
+ }
+ 
+ tasks.named('wrapper', Wrapper).configure {
+diff --git a/gradle.properties b/gradle.properties
+index 47aa7bc..47a18ca 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -1,4 +1,4 @@
+ modid = infiniverse
+ java_version = 25
+ mod_version = 26.1.0.1
+-neo_version = 26.1.0.17-beta
++neo_version = 26.1.2.130
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index 2e11132..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.1.0-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/settings.gradle b/settings.gradle
+index ada876e..bf5d527 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -7,5 +7,5 @@ pluginManagement {
+ }
+ 
+ plugins {
+-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }

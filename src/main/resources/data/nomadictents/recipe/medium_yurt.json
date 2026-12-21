@@ -6,12 +6,8 @@
     "WTW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:yurt_section"
-    },
-    "T": {
-      "item": "nomadictents:small_yurt"
-    }
+    "W": "nomadictents:yurt_section",
+    "T": "nomadictents:small_yurt"
   },
   "result": {
     "count": 1,

@@ -3,7 +3,7 @@ package nomadictents.dimension;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -19,7 +19,7 @@ import nomadictents.NomadicTents;
 public class DimensionFactory {
 
     public static final ResourceKey<DimensionType> TYPE_KEY = ResourceKey.create(Registries.DIMENSION_TYPE,
-            ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "tent"));
+            Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "tent"));
 
     public static LevelStem createDimension(MinecraftServer server) {
         return new LevelStem(getDimensionTypeHolder(server), new EmptyChunkGenerator(server));
@@ -27,7 +27,7 @@ public class DimensionFactory {
 
     public static Holder<DimensionType> getDimensionTypeHolder(MinecraftServer server) {
         return server.registryAccess() // get dynamic registries
-                .registryOrThrow(Registries.DIMENSION_TYPE)
-                .getHolderOrThrow(TYPE_KEY);
+                .lookupOrThrow(Registries.DIMENSION_TYPE)
+                .getOrThrow(TYPE_KEY);
     }
 }

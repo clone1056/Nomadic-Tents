@@ -7,15 +7,9 @@
     "WTW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:tepee_section"
-    },
-    "C": {
-      "item": "nomadictents:obsidian_crossbeams"
-    },
-    "T": {
-      "item": "nomadictents:large_tepee"
-    }
+    "W": "nomadictents:tepee_section",
+    "C": "nomadictents:obsidian_crossbeams",
+    "T": "nomadictents:large_tepee"
   },
   "result": {
     "count": 1,

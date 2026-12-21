@@ -29,6 +29,6 @@ public class NTBlockEntityRegistry {
             }
         }
         // create the tile entity type
-        return BlockEntityType.Builder.of(TentDoorBlockEntity::new, doorBlocks.toArray(new Block[0])).build(null);
+        return new BlockEntityType<>(TentDoorBlockEntity::new, doorBlocks.toArray(new Block[0]));
     });
 }

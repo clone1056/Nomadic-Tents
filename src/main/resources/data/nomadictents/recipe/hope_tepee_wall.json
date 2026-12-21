@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:blank_tepee_wall"
-    },
-    {
-      "item": "minecraft:dandelion"
-    }
+    "nomadictents:blank_tepee_wall",
+    "minecraft:dandelion"
   ],
   "result": {
     "count": 1,

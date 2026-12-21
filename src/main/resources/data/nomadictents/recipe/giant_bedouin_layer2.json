@@ -7,18 +7,10 @@
     "DSD"
   ],
   "key": {
-    "D": {
-      "tag": "minecraft:dirt"
-    },
-    "B": {
-      "tag": "c:storage_blocks/iron"
-    },
-    "S": {
-      "item": "nomadictents:iron_tent_shovel"
-    },
-    "T": {
-      "item": "nomadictents:giant_bedouin"
-    }
+    "D": "#minecraft:dirt",
+    "B": "#c:storage_blocks/iron",
+    "S": "nomadictents:iron_tent_shovel",
+    "T": "nomadictents:giant_bedouin"
   },
   "result": {
     "count": 1,

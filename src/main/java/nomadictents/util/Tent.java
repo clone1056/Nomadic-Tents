@@ -1,21 +1,19 @@
 package nomadictents.util;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.INBTSerializable;
 import nomadictents.NomadicTents;
 import nomadictents.registries.NTDataComponents;
 import nomadictents.structure.TentPlacer;
 
 import javax.annotation.Nullable;
 
-public final class Tent implements INBTSerializable<CompoundTag> {
+public final class Tent {
 
     public static final String ID = "id";
     public static final String TYPE = "type";
@@ -30,7 +28,7 @@ public final class Tent implements INBTSerializable<CompoundTag> {
     private int id;
 
     public Tent(CompoundTag nbt) {
-        this.deserializeNBT(null, nbt);
+        this.deserializeNBT(nbt);
     }
 
     public Tent(int id, TentType type, TentSize size) {
@@ -98,8 +96,8 @@ public final class Tent implements INBTSerializable<CompoundTag> {
      */
     public ItemStack asItem() {
         String itemName = this.size.getSerializedName() + "_" + this.type.getSerializedName();
-        ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, itemName);
-        Item tentItem = BuiltInRegistries.ITEM.get(itemId);
+        Identifier itemId = Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, itemName);
+        Item tentItem = BuiltInRegistries.ITEM.getOptional(itemId).orElse(null);
         if (tentItem != null) {
             ItemStack tentStack = new ItemStack(tentItem);
             tentStack.set(NTDataComponents.TENT_ID.get(), this.id);
@@ -133,8 +131,7 @@ public final class Tent implements INBTSerializable<CompoundTag> {
         return color;
     }
 
-    @Override
-    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+    public CompoundTag serializeNBT() {
         CompoundTag nbt = new CompoundTag();
         nbt.putInt(ID, id);
         nbt.putString(TYPE, type.getSerializedName());
@@ -146,14 +143,13 @@ public final class Tent implements INBTSerializable<CompoundTag> {
         return nbt;
     }
 
-    @Override
-    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag nbt) {
-        this.id = nbt.getInt(ID);
-        this.type = TentType.getByName(nbt.getString(TYPE)).result().orElse(TentType.YURT);
-        this.size = TentSize.getByName(nbt.getString(SIZE)).result().orElse(TentSize.TINY);
-        this.layers = nbt.getByte(LAYERS);
+    public void deserializeNBT(CompoundTag nbt) {
+        this.id = nbt.getIntOr(ID, 0);
+        this.type = TentType.getByName(nbt.getStringOr(TYPE, "")).result().orElse(TentType.YURT);
+        this.size = TentSize.getByName(nbt.getStringOr(SIZE, "")).result().orElse(TentSize.TINY);
+        this.layers = nbt.getByteOr(LAYERS, TentLayers.MIN);
         if (nbt.contains(COLOR)) {
-            this.color = DyeColor.byName(nbt.getString(COLOR), DyeColor.WHITE);
+            this.color = DyeColor.byName(nbt.getStringOr(COLOR, ""), DyeColor.WHITE);
         }
     }
 

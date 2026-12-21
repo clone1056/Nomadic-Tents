@@ -7,12 +7,8 @@
     "WWW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:bedouin_section"
-    },
-    "T": {
-      "item": "nomadictents:small_bedouin"
-    }
+    "W": "nomadictents:bedouin_section",
+    "T": "nomadictents:small_bedouin"
   },
   "result": {
     "count": 1,

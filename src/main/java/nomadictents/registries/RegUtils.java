@@ -37,48 +37,29 @@ public class RegUtils {
     public static final DeferredRegister<StructureProcessorType<?>> STRUCTURE_PROCESSOR_TYPES = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, NomadicTents.MOD_ID);
     public static final DeferredRegister<MapCodec<? extends ChunkGenerator>> CHUNK_GENERATORS = DeferredRegister.create(Registries.CHUNK_GENERATOR, NomadicTents.MOD_ID);
 
+    // Registration helpers. Since 1.21.2 block and item properties must have their registry key set before construction.
+    public static <B extends Block> Supplier<Block> block(String name, java.util.function.Function<BlockBehaviour.Properties, B> factory, Supplier<BlockBehaviour.Properties> properties) {
+        return BLOCKS.register(name, id -> factory.apply(properties.get().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id))));
+    }
+
+    public static <I extends Item> Supplier<Item> item(String name, java.util.function.Function<Item.Properties, I> factory, Supplier<Item.Properties> properties) {
+        return ITEMS.register(name, id -> factory.apply(properties.get().setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM, id))));
+    }
+
+    public static <I extends Item> Supplier<Item> item(String name, java.util.function.Function<Item.Properties, I> factory) {
+        return item(name, factory, Item.Properties::new);
+    }
+
     // Block registering utilities.
     public static Supplier<Block> registerFrameBlock(final String name) {
-        return BLOCKS.register(name, () -> new FrameBlock(BlockBehaviour.Properties.of()
+        return block(name, FrameBlock::new, () -> BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD).pushReaction(PushReaction.BLOCK)
                 .strength(-1.0F, 3600000.8F)
-                .noCollission().noLootTable().sound(SoundType.WOOD)));
-    }
-
-    public static Supplier<Block> registerTepeeWallBlock(TepeeBlock.Type tepeeType) {
-        return BLOCKS.register(tepeeType.getSerializedName() + "_tepee_wall",
-                () -> new TepeeBlock(tepeeType, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE)
-                        .pushReaction(PushReaction.BLOCK).sound(SoundType.WOOL)));
-    }
-
-    public static Supplier<Block> registerShamiyanaBlock(DyeColor color) {
-        return BLOCKS.register(color.getSerializedName() + "_shamiyana_wall",
-                () -> new ShamiyanaWallBlock(color, BlockBehaviour.Properties.of().mapColor(color.getMapColor())
-                        .pushReaction(PushReaction.BLOCK).sound(SoundType.WOOL)));
-    }
-
-    public static Supplier<Block> registerTentDoorBlock(TentSize tentSize, TentType type) {
-        return BLOCKS.register(tentSize.getSerializedName() + "_" + type.getSerializedName() + "_door",
-                () -> new TentDoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOL)
-                        .pushReaction(PushReaction.BLOCK).sound(SoundType.WOOL)));
-    }
-
-    // Item registering utilities.
-    public static Supplier<TentItem> registerTentItem(TentSize width, TentType type) {
-        return ITEMS.register(width.getSerializedName() + "_" + type.getSerializedName(),
-                () -> new TentItem(type, width, new Item.Properties().stacksTo(1)));
-    }
-
-    public static Supplier<BlockItem> registerTepeeWallItem(TepeeBlock.Type type) {
-        return ITEMS.register(type.getSerializedName() + "_tepee_wall",
-                () -> new BlockItem(type.getBlockSupplier().get(), new Item.Properties().stacksTo(1)));
-    }
-
-    public static Supplier<BlockItem> registerShamiyanaWallItem(DyeColor color, Supplier<? extends Block> blockSupplier) {
-        return registerItemBlock(color.getSerializedName() + "_shamiyana_wall", blockSupplier);
+                .noCollision().noLootTable().sound(SoundType.WOOD));
     }
 
     public static Supplier<BlockItem> registerItemBlock(String name, Supplier<? extends Block> blockSupplier) {
-        return ITEMS.register(name, () -> new BlockItem(blockSupplier.get(), new Item.Properties()));
+        return ITEMS.register(name, id -> new BlockItem(blockSupplier.get(), new Item.Properties().useBlockDescriptionPrefix()
+                .setId(net.minecraft.resources.ResourceKey.create(Registries.ITEM, id))));
     }
 }

@@ -3,12 +3,8 @@
   "category": "misc",
   "pattern": ["FSF", "FSF", "FSF"],
   "key": {
-    "F": {
-      "item": "minecraft:rabbit_hide"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "F": "minecraft:rabbit_hide",
+    "S": "#c:rods/wooden"
   },
   "result": {
     "count": 1,

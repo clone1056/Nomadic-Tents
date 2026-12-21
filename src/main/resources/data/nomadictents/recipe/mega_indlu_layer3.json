@@ -7,18 +7,10 @@
     "DSD"
   ],
   "key": {
-    "D": {
-      "tag": "minecraft:dirt"
-    },
-    "B": {
-      "tag": "c:storage_blocks/gold"
-    },
-    "S": {
-      "item": "nomadictents:golden_tent_shovel"
-    },
-    "T": {
-      "item": "nomadictents:mega_indlu"
-    }
+    "D": "#minecraft:dirt",
+    "B": "#c:storage_blocks/gold",
+    "S": "nomadictents:golden_tent_shovel",
+    "T": "nomadictents:mega_indlu"
   },
   "result": {
     "count": 1,

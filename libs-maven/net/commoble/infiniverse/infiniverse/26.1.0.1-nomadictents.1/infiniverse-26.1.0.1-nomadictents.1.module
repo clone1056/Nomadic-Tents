@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "net.commoble.infiniverse",
+    "module": "infiniverse",
+    "version": "26.1.0.1-nomadictents.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.9.4"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "infiniverse-26.1.0.1-nomadictents.1.jar",
+          "url": "infiniverse-26.1.0.1-nomadictents.1.jar",
+          "size": 33411,
+          "sha512": "0a2667776975346cd5d36f1e6f0e69b25bb3c7112dfbc020d09bb0850d8f9eb9b91f06884e02bf2e2b52b019d244bbb29a34c8545d82b8a7cc7fb3739da1e28d",
+          "sha256": "4c8dabe7c8d07b234e36cd5f9e371e8ee496cb24d50116a1d671004af2ad1435",
+          "sha1": "a056d11cfcd10d574f7e617d5088b0ef493efc9e",
+          "md5": "220d1af64395b23125fd75912d6c6f9e"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "infiniverse-26.1.0.1-nomadictents.1.jar",
+          "url": "infiniverse-26.1.0.1-nomadictents.1.jar",
+          "size": 33411,
+          "sha512": "0a2667776975346cd5d36f1e6f0e69b25bb3c7112dfbc020d09bb0850d8f9eb9b91f06884e02bf2e2b52b019d244bbb29a34c8545d82b8a7cc7fb3739da1e28d",
+          "sha256": "4c8dabe7c8d07b234e36cd5f9e371e8ee496cb24d50116a1d671004af2ad1435",
+          "sha1": "a056d11cfcd10d574f7e617d5088b0ef493efc9e",
+          "md5": "220d1af64395b23125fd75912d6c6f9e"
+        }
+      ]
+    }
+  ]
+}

@@ -2,13 +2,15 @@ package nomadictents.tileentity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -58,7 +60,7 @@ public class TentDoorBlockEntity extends BlockEntity {
     private Tent tent = new Tent(0, TentType.YURT, TentSize.TINY);
     private Direction direction = TentPlacer.TENT_DIRECTION;
 
-    private ResourceLocation spawnDimension = LevelStem.OVERWORLD.location();
+    private Identifier spawnDimension = LevelStem.OVERWORLD.identifier();
     private Vec3 spawnpoint = Vec3.ZERO;
     private float spawnRot;
     private UUID owner;
@@ -84,7 +86,7 @@ public class TentDoorBlockEntity extends BlockEntity {
         if (customData != null && customData.contains(TENT_COPY_TOOL)
                 && (!NTConfig.CONFIG.COPY_CREATIVE_ONLY.get() || player.isCreative())) {
             // create tent itemstack at player location
-            ItemEntity item = player.spawnAtLocation(this.getTent().asItem());
+            ItemEntity item = player.spawnAtLocation((ServerLevel) level, this.getTent().asItem());
             if (item != null) {
                 item.setNoPickUpDelay();
             }
@@ -98,13 +100,13 @@ public class TentDoorBlockEntity extends BlockEntity {
                 // remove the tent
                 TentPlacer.getInstance().removeTent(level, pos, this.getTent().getType(), TentPlacer.getOverworldSize(this.getTent().getSize()), this.getDirection());
                 // create tent itemstack at player location
-                ItemEntity item = player.spawnAtLocation(this.getTent().asItem());
+                ItemEntity item = player.spawnAtLocation((ServerLevel) level, this.getTent().asItem());
                 if (item != null) {
                     item.setNoPickUpDelay();
                 }
             } else if (tentDoorResult.hasMessage()) {
                 // display message to explain why the tent cannot be removed
-                player.displayClientMessage(Component.translatable(tentDoorResult.getRemoveTranslationKey()), true);
+                player.sendOverlayMessage(Component.translatable(tentDoorResult.getRemoveTranslationKey()));
             }
             return InteractionResult.SUCCESS;
         }
@@ -114,7 +116,7 @@ public class TentDoorBlockEntity extends BlockEntity {
             this.onEnter(player);
         } else if (tentDoorResult.hasMessage()) {
             // display message to explain why the tent cannot be entered
-            player.displayClientMessage(Component.translatable(tentDoorResult.getEnterTranslationKey()), true);
+            player.sendOverlayMessage(Component.translatable(tentDoorResult.getEnterTranslationKey()));
         }
         return InteractionResult.SUCCESS;
     }
@@ -128,9 +130,11 @@ public class TentDoorBlockEntity extends BlockEntity {
      * @param entity the entity that is colliding with the door block
      */
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (entity instanceof Player && !NTConfig.CONFIG.PLAYERS_ENTER_ON_COLLIDE.get()) {
-            return;
-        } else if (!NTConfig.CONFIG.NONPLAYERS_ENTER_ON_COLLIDE.get()) {
+        // players and non-players are controlled by separate config options
+        boolean canEnterOnCollide = entity instanceof Player
+                ? NTConfig.CONFIG.PLAYERS_ENTER_ON_COLLIDE.get()
+                : NTConfig.CONFIG.NONPLAYERS_ENTER_ON_COLLIDE.get();
+        if (!canEnterOnCollide) {
             return;
         }
         // attempt to enter tent
@@ -138,12 +142,12 @@ public class TentDoorBlockEntity extends BlockEntity {
         if (tentDoorResult.isAllow()) {
             // move entity to prevent collision when exiting
             BlockPos respawn = pos.relative(this.getDirection().getOpposite(), 1);
-            entity.moveTo(Vec3.atBottomCenterOf(respawn));
+            entity.snapTo(Vec3.atBottomCenterOf(respawn));
             // attempt to enter tent
             this.onEnter(entity);
         } else if (entity instanceof Player && tentDoorResult.hasMessage()) {
             // display message to explain why the tent cannot be removed
-            ((Player) entity).displayClientMessage(Component.translatable(tentDoorResult.getEnterTranslationKey()), true);
+            ((Player) entity).sendOverlayMessage(Component.translatable(tentDoorResult.getEnterTranslationKey()));
         }
     }
 
@@ -159,7 +163,7 @@ public class TentDoorBlockEntity extends BlockEntity {
     public void playerWillDestroy(Level level, BlockPos pos, BlockState blockState, Player player) {
         if (player.isCreative()) {
             // create tent itemstack at player location
-            ItemEntity item = player.spawnAtLocation(this.getTent().asItem());
+            ItemEntity item = player.spawnAtLocation((ServerLevel) level, this.getTent().asItem());
             if (item != null) {
                 item.setNoPickUpDelay();
             }
@@ -167,57 +171,56 @@ public class TentDoorBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
         // save tent
-        CompoundTag tentTag = tent.serializeNBT(registries);
-        tag.put(TENT, tentTag);
+        output.store(TENT, CompoundTag.CODEC, tent.serializeNBT());
         // save direction
-        tag.putString(DIRECTION, direction.getSerializedName());
+        output.putString(DIRECTION, direction.getSerializedName());
         // save spawn dimension
-        tag.putString(SPAWN_DIMENSION, spawnDimension.toString());
+        output.putString(SPAWN_DIMENSION, spawnDimension.toString());
         if (spawnpoint != Vec3.ZERO) {
             // save spawnpoint
-            CompoundTag spawnpointTag = new CompoundTag();
-            spawnpointTag.putDouble("X", spawnpoint.x());
-            spawnpointTag.putDouble("Y", spawnpoint.y());
-            spawnpointTag.putDouble("Z", spawnpoint.z());
-            tag.put(SPAWNPOINT, spawnpointTag);
+            ValueOutput spawnpointOutput = output.child(SPAWNPOINT);
+            spawnpointOutput.putDouble("X", spawnpoint.x());
+            spawnpointOutput.putDouble("Y", spawnpoint.y());
+            spawnpointOutput.putDouble("Z", spawnpoint.z());
             // save spawn rotation
-            tag.putFloat(SPAWN_ROTATION, spawnRot);
+            output.putFloat(SPAWN_ROTATION, spawnRot);
         }
         // save owner
         if (this.owner != null) {
-            tag.putUUID(OWNER, owner);
+            output.store(OWNER, UUIDUtil.CODEC, owner);
         }
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         // load tent
-        CompoundTag tentTag = tag.getCompound(TENT);
-        this.tent = new Tent(tentTag);
+        input.read(TENT, CompoundTag.CODEC).ifPresent(tentTag -> this.tent = new Tent(tentTag));
         // load direction
-        this.direction = Direction.byName(tag.getString(DIRECTION));
+        this.direction = Direction.byName(input.getStringOr(DIRECTION, TentPlacer.TENT_DIRECTION.getSerializedName()));
+        if (this.direction == null) {
+            this.direction = TentPlacer.TENT_DIRECTION;
+        }
         // load spawn dimension
-        this.spawnDimension = ResourceLocation.tryParse(tag.getString(SPAWN_DIMENSION));
-        if (tag.contains(SPAWNPOINT)) {
+        Identifier dimension = Identifier.tryParse(input.getStringOr(SPAWN_DIMENSION, LevelStem.OVERWORLD.identifier().toString()));
+        this.spawnDimension = dimension != null ? dimension : LevelStem.OVERWORLD.identifier();
+        input.child(SPAWNPOINT).ifPresent(spawnpointInput -> {
             // load spawnpoint
-            CompoundTag spawnpointTag = tag.getCompound(SPAWNPOINT);
             this.spawnpoint = new Vec3(
-                    spawnpointTag.getDouble("X"),
-                    spawnpointTag.getDouble("Y"),
-                    spawnpointTag.getDouble("Z")
+                    spawnpointInput.getDoubleOr("X", 0.0D),
+                    spawnpointInput.getDoubleOr("Y", 0.0D),
+                    spawnpointInput.getDoubleOr("Z", 0.0D)
             );
             // load rotation
-            this.spawnRot = tag.getFloat(SPAWN_ROTATION);
-        }
+            this.spawnRot = input.getFloatOr(SPAWN_ROTATION, 0.0F);
+        });
         // load owner
-        if (tag.contains(OWNER)) {
-            this.owner = tag.getUUID(OWNER);
-        }
+        this.owner = input.read(OWNER, UUIDUtil.CODEC).orElse(null);
     }
+
 
     /**
      * @param entity an entity
@@ -299,14 +302,14 @@ public class TentDoorBlockEntity extends BlockEntity {
 
     public void onEnter(final Entity entity) {
         // ensure server side
-        if (entity.level().isClientSide || null == entity.getServer()) {
+        if (entity.level().isClientSide() || null == entity.level().getServer()) {
             return;
         }
         // ensure no cooldown
         if (entity.isOnPortalCooldown()) {
             return;
         }
-        MinecraftServer server = entity.getServer();
+        MinecraftServer server = entity.level().getServer();
         boolean insideTent = DynamicDimensionHelper.isInsideTent(entity.level());
 
         if (insideTent) {
@@ -334,7 +337,7 @@ public class TentDoorBlockEntity extends BlockEntity {
      */
     private boolean monstersNearby(Player player) {
         final AABB box = new AABB(this.worldPosition).inflate(8.0D, 5.0D, 8.0D);
-        List<Monster> list = player.level().getEntitiesOfClass(Monster.class, box, e -> e.isPreventingPlayerRest(player));
+        List<Monster> list = player.level().getEntitiesOfClass(Monster.class, box, e -> e.isPreventingPlayerRest((ServerLevel) player.level(), player));
         return !list.isEmpty();
     }
 
@@ -360,20 +363,20 @@ public class TentDoorBlockEntity extends BlockEntity {
         return spawnpoint;
     }
 
-    public ResourceLocation getSpawnDimensionKey() {
+    public Identifier getSpawnDimensionKey() {
         return spawnDimension;
     }
 
     @Nullable
     public ServerLevel getSpawnDimension() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             return this.level.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, this.spawnDimension));
         }
         return null;
     }
 
     public void setSpawnpoint(Level world, Vec3 spawnpoint) {
-        this.spawnDimension = world.dimension().location();
+        this.spawnDimension = world.dimension().identifier();
         this.spawnpoint = spawnpoint;
         this.setChanged();
     }

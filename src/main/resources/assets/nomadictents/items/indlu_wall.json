@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "nomadictents:item/indlu_wall",
+    "tints": [ { "type": "minecraft:constant", "value": 6710579 } ]
+  }
+}

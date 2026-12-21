@@ -7,18 +7,10 @@
     "DSD"
   ],
   "key": {
-    "D": {
-      "tag": "minecraft:dirt"
-    },
-    "B": {
-      "item": "minecraft:obsidian"
-    },
-    "S": {
-      "item": "nomadictents:obsidian_tent_shovel"
-    },
-    "T": {
-      "item": "nomadictents:mega_bedouin"
-    }
+    "D": "#minecraft:dirt",
+    "B": "minecraft:obsidian",
+    "S": "nomadictents:obsidian_tent_shovel",
+    "T": "nomadictents:mega_bedouin"
   },
   "result": {
     "count": 1,

@@ -7,9 +7,7 @@
     "WWW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:indlu_section"
-    }
+    "W": "nomadictents:indlu_section"
   },
   "result": {
     "count": 1,

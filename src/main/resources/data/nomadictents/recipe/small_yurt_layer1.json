@@ -7,18 +7,10 @@
     "DSD"
   ],
   "key": {
-    "D": {
-      "tag": "minecraft:dirt"
-    },
-    "B": {
-      "tag": "minecraft:stone_crafting_materials"
-    },
-    "S": {
-      "item": "nomadictents:stone_tent_shovel"
-    },
-    "T": {
-      "item": "nomadictents:small_yurt"
-    }
+    "D": "#minecraft:dirt",
+    "B": "#minecraft:stone_crafting_materials",
+    "S": "nomadictents:stone_tent_shovel",
+    "T": "nomadictents:small_yurt"
   },
   "result": {
     "count": 1,

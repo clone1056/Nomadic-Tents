@@ -7,15 +7,9 @@
     "WTW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:yurt_section"
-    },
-    "C": {
-      "item": "nomadictents:golden_crossbeams"
-    },
-    "T": {
-      "item": "nomadictents:medium_yurt"
-    }
+    "W": "nomadictents:yurt_section",
+    "C": "nomadictents:golden_crossbeams",
+    "T": "nomadictents:medium_yurt"
   },
   "result": {
     "count": 1,

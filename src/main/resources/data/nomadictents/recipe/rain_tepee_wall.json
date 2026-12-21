@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:blank_tepee_wall"
-    },
-    {
-      "item": "minecraft:water_bucket"
-    }
+    "nomadictents:blank_tepee_wall",
+    "minecraft:water_bucket"
   ],
   "result": {
     "count": 1,

@@ -7,7 +7,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.core.Holder;
@@ -28,7 +28,8 @@ import nomadictents.registries.NTBlockRegistry;
 import nomadictents.structure.TentPlacer;
 
 import javax.annotation.Nullable;
-import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Predicate;
 
 public class MalletItem extends Item {
@@ -37,14 +38,14 @@ public class MalletItem extends Item {
 
     private static final Predicate<Block> TENT_BLOCK = (b -> b instanceof TentBlock);
 
-    public MalletItem(Tier material, boolean isInstant, Item.Properties properties) {
-        super(properties.durability(material.getUses()));
+    public MalletItem(ToolMaterial material, boolean isInstant, Item.Properties properties) {
+        super(properties.durability(material.durability()));
         this.isInstant = isInstant;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> list, TooltipFlag flag) {
-        list.add(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> list, TooltipFlag flag) {
+        list.accept(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
     }
 
 

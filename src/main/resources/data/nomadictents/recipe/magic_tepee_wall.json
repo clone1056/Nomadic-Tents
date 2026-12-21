@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "nomadictents:blank_tepee_wall"
-    },
-    {
-      "item": "minecraft:lapis_lazuli"
-    }
+    "nomadictents:blank_tepee_wall",
+    "minecraft:lapis_lazuli"
   ],
   "result": {
     "count": 1,

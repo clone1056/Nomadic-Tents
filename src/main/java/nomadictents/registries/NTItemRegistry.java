@@ -1,10 +1,10 @@
 package nomadictents.registries;
 
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import nomadictents.NomadicTents;
@@ -25,26 +25,26 @@ public class NTItemRegistry {
         // register tents for each type and size
         for (TentType type : TentType.values()) {
             for (TentSize width : TentSize.values()) {
-                RegUtils.ITEMS.register(width.getSerializedName() + "_" + type.getSerializedName(), () ->
-                        new TentItem(type, width, new Item.Properties().stacksTo(1)));
+                RegUtils.item(width.getSerializedName() + "_" + type.getSerializedName(), p ->
+                        new TentItem(type, width, p.stacksTo(1)));
             }
         }
 
         // register crafting items
-        RegUtils.ITEMS.register("tent_canvas", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("yurt_section", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("tepee_section", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("indlu_section", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("bedouin_section", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("shamiyana_section", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("golden_crossbeams", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("obsidian_crossbeams", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("diamond_crossbeams", () -> new Item(new Item.Properties()));
-        RegUtils.ITEMS.register("stone_tent_shovel", () -> new TentShovelItem(new Item.Properties()));
-        RegUtils.ITEMS.register("iron_tent_shovel", () -> new TentShovelItem(new Item.Properties()));
-        RegUtils.ITEMS.register("golden_tent_shovel", () -> new TentShovelItem(new Item.Properties()));
-        RegUtils.ITEMS.register("obsidian_tent_shovel", () -> new TentShovelItem(new Item.Properties()));
-        RegUtils.ITEMS.register("diamond_tent_shovel", () -> new TentShovelItem(new Item.Properties()));
+        RegUtils.item("tent_canvas", Item::new);
+        RegUtils.item("yurt_section", Item::new);
+        RegUtils.item("tepee_section", Item::new);
+        RegUtils.item("indlu_section", Item::new);
+        RegUtils.item("bedouin_section", Item::new);
+        RegUtils.item("shamiyana_section", Item::new);
+        RegUtils.item("golden_crossbeams", Item::new);
+        RegUtils.item("obsidian_crossbeams", Item::new);
+        RegUtils.item("diamond_crossbeams", Item::new);
+        RegUtils.item("stone_tent_shovel", TentShovelItem::new);
+        RegUtils.item("iron_tent_shovel", TentShovelItem::new);
+        RegUtils.item("golden_tent_shovel", TentShovelItem::new);
+        RegUtils.item("obsidian_tent_shovel", TentShovelItem::new);
+        RegUtils.item("diamond_tent_shovel", TentShovelItem::new);
 
         // register item blocks
         RegUtils.registerItemBlock("rigid_dirt", NTBlockRegistry.RIGID_DIRT);
@@ -76,7 +76,7 @@ public class NTItemRegistry {
         RegUtils.ITEMS.register(bus);
     }
 
-    public static final Supplier<Item> TINY_YURT = () -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, "tiny_yurt"));
-    public static final Supplier<Item> MALLET = RegUtils.ITEMS.register("mallet", () -> new MalletItem(Tiers.IRON, false, new Item.Properties()));
-    public static final Supplier<Item> GOLDEN_MALLET = RegUtils.ITEMS.register("golden_mallet", () -> new MalletItem(Tiers.DIAMOND, true, new Item.Properties()));
+    public static final Supplier<Item> TINY_YURT = () -> BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "tiny_yurt"));
+    public static final Supplier<Item> MALLET = RegUtils.item("mallet", p -> new MalletItem(ToolMaterial.IRON, false, p));
+    public static final Supplier<Item> GOLDEN_MALLET = RegUtils.item("golden_mallet", p -> new MalletItem(ToolMaterial.DIAMOND, true, p));
 }

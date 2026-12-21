@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "nomadictents:item/giant_shamiyana",
+    "tints": [ { "type": "nomadictents:tent_color" } ]
+  }
+}

@@ -7,15 +7,9 @@
     "WWW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:bedouin_section"
-    },
-    "C": {
-      "item": "nomadictents:obsidian_crossbeams"
-    },
-    "T": {
-      "item": "nomadictents:large_bedouin"
-    }
+    "W": "nomadictents:bedouin_section",
+    "C": "nomadictents:obsidian_crossbeams",
+    "T": "nomadictents:large_bedouin"
   },
   "result": {
     "count": 1,

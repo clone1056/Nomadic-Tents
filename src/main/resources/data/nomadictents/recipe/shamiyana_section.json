@@ -3,15 +3,9 @@
   "category": "misc",
   "pattern": ["FSF", "TST"],
   "key": {
-    "F": {
-      "tag": "minecraft:wool"
-    },
-    "T": {
-      "item": "nomadictents:tent_canvas"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "F": "#minecraft:wool",
+    "T": "nomadictents:tent_canvas",
+    "S": "#c:rods/wooden"
   },
   "result": {
     "count": 1,

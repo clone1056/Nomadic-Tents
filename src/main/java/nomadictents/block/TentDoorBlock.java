@@ -1,6 +1,7 @@
 package nomadictents.block;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -79,7 +80,7 @@ public class TentDoorBlock extends TentBlock implements EntityBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState blockState, Player player) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             // determine block entity position
             BlockPos doorPos = pos;
             if (blockState.getValue(HALF) == DoubleBlockHalf.UPPER) {
@@ -119,7 +120,7 @@ public class TentDoorBlock extends TentBlock implements EntityBlock {
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         // determine block entity position
         BlockPos doorPos = pos;
         if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
@@ -132,7 +133,7 @@ public class TentDoorBlock extends TentBlock implements EntityBlock {
             TentDoorBlockEntity tentDoor = (TentDoorBlockEntity) blockEntity;
             tentDoor.entityInside(level.getBlockState(doorPos), level, doorPos, entity);
         }
-        super.entityInside(state, level, pos, entity);
+        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
     }
 
     @Override

@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:dirt"
-    },
-    {
-      "item": "minecraft:gravel"
-    }
+    "minecraft:dirt",
+    "minecraft:gravel"
   ],
   "result": {
     "count": 2,

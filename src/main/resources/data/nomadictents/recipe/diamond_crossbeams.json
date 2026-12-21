@@ -3,15 +3,9 @@
   "category": "misc",
   "pattern": ["SIS", "SBS", "SIS"],
   "key": {
-    "I": {
-      "item": "minecraft:diamond"
-    },
-    "B": {
-      "item": "minecraft:diamond_block"
-    },
-    "S": {
-      "tag": "c:rods/wooden"
-    }
+    "I": "minecraft:diamond",
+    "B": "minecraft:diamond_block",
+    "S": "#c:rods/wooden"
   },
   "result": {
     "count": 1,

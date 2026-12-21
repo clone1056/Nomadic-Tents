@@ -7,12 +7,8 @@
     "WTW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:tepee_section"
-    },
-    "T": {
-      "item": "nomadictents:small_tepee"
-    }
+    "W": "nomadictents:tepee_section",
+    "T": "nomadictents:small_tepee"
   },
   "result": {
     "count": 1,

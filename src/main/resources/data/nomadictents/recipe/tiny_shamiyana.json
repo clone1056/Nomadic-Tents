@@ -6,9 +6,7 @@
     "W W"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:shamiyana_section"
-    }
+    "W": "nomadictents:shamiyana_section"
   },
   "result": {
     "count": 1,

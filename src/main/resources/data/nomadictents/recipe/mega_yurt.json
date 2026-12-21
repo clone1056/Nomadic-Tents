@@ -6,15 +6,9 @@
     "WTW"
   ],
   "key": {
-    "W": {
-      "item": "nomadictents:yurt_section"
-    },
-    "C": {
-      "item": "nomadictents:diamond_crossbeams"
-    },
-    "T": {
-      "item": "nomadictents:giant_yurt"
-    }
+    "W": "nomadictents:yurt_section",
+    "C": "nomadictents:diamond_crossbeams",
+    "T": "nomadictents:giant_yurt"
   },
   "result": {
     "count": 1,

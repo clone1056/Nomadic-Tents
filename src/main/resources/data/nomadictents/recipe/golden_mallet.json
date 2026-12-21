@@ -7,15 +7,9 @@
     "S  "
   ],
   "key": {
-    "I": {
-      "item": "minecraft:gold_block"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    },
-    "C": {
-      "item": "nomadictents:tent_canvas"
-    }
+    "I": "minecraft:gold_block",
+    "S": "minecraft:stick",
+    "C": "nomadictents:tent_canvas"
   },
   "result": {
     "count": 1,

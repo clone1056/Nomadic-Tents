@@ -1,19 +1,29 @@
 package nomadictents;
 
-import net.minecraft.core.HolderLookup;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
+import javax.annotation.Nullable;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.UUID;
 
 public class NTSavedData extends SavedData {
@@ -22,55 +32,106 @@ public class NTSavedData extends SavedData {
     private static final String S_TENTS = "tents";
     private static final String S_ID = "id";
     private static final String S_UUID = "uuid";
+    /** File name used by 1.21.1 and earlier, directly in {@code <world>/data/} */
+    private static final String LEGACY_FILE_NAME = NomadicTents.MOD_ID + ".dat";
+
+    private record Entry(int id, UUID uuid) {
+        static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf(S_ID).forGetter(Entry::id),
+                UUIDUtil.CODEC.fieldOf(S_UUID).forGetter(Entry::uuid)
+        ).apply(instance, Entry::new));
+    }
+
+    public static final Codec<NTSavedData> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.INT.optionalFieldOf(S_TENT_ID, 0).forGetter(data -> data.tentId),
+            Entry.CODEC.listOf().optionalFieldOf(S_TENTS, List.of()).forGetter(data -> data.tentIdMap.entrySet().stream()
+                    .map(e -> new Entry(e.getKey(), e.getValue())).toList())
+    ).apply(instance, NTSavedData::new));
+
+    public static final SavedDataType<NTSavedData> TYPE = new SavedDataType<>(
+            Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, "tents"), NTSavedData::new, CODEC);
 
     private final Map<Integer, UUID> tentIdMap = new HashMap<>();
     private int tentId;
+    /** Not saved: set once the legacy migration has been attempted for this instance */
+    private boolean legacyChecked;
 
     public NTSavedData() {
     }
 
+    private NTSavedData(int tentId, List<Entry> entries) {
+        this.tentId = tentId;
+        for (Entry entry : entries) {
+            this.tentIdMap.put(entry.id(), entry.uuid());
+        }
+    }
+
     public static NTSavedData get(MinecraftServer server) {
-        return server.getLevel(Level.OVERWORLD).getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(
-                        NTSavedData::new,
-                        NTSavedData::read,
-                        null
-                ), NomadicTents.MOD_ID);
-    }
-
-    public static NTSavedData read(CompoundTag nbt, HolderLookup.Provider provider) {
-        NTSavedData instance = new NTSavedData();
-        instance.load(nbt);
-        return instance;
-    }
-
-    public void load(CompoundTag nbt) {
-        tentIdMap.clear();
-        final ListTag tentIdTagList = nbt.getList(S_TENTS, 10);
-        for (int i = 0, l = tentIdTagList.size(); i < l; i++) {
-            CompoundTag entryTag = tentIdTagList.getCompound(i);
-            int id = entryTag.getInt(S_ID);
-            UUID uuid = entryTag.getUUID(S_UUID);
-            tentIdMap.put(id, uuid);
+        SavedDataStorage storage = server.overworld().getDataStorage();
+        NTSavedData data = storage.get(TYPE);
+        // Migrate when there is no data yet, or when the data is still empty, so that a failed attempt
+        // (for example a read error) is retried later instead of being hidden by an empty file.
+        // Never migrate over a new-format file that exists but failed to parse: that would reset tent IDs.
+        boolean canMigrate = data != null ? data.isEmpty() : !Files.exists(newFile(server));
+        if (canMigrate && (data == null || !data.legacyChecked)) {
+            NTSavedData legacy = readLegacy(server, storage);
+            if (legacy != null) {
+                // cache the migrated data and mark it dirty so it is written to the new location on next save
+                storage.set(TYPE, legacy);
+                data = legacy;
+            }
         }
-        tentId = nbt.getInt(S_TENT_ID);
+        if (data == null) {
+            data = storage.computeIfAbsent(TYPE);
+        }
+        // only attempt the migration once per server session
+        data.legacyChecked = true;
+        return data;
     }
 
-    @NotNull
-    @Override
-    public CompoundTag save(@NotNull CompoundTag nbt, HolderLookup.Provider provider) {
-        // write tent map
-        final ListTag tagList = new ListTag();
-        for (final Entry<Integer, UUID> entry : tentIdMap.entrySet()) {
-            CompoundTag entryTag = new CompoundTag();
-            entryTag.putInt(S_ID, entry.getKey());
-            entryTag.putUUID(S_UUID, entry.getValue());
-            tagList.add(entryTag);
+    /** @return the file the overworld {@link SavedDataStorage} uses for {@link #TYPE} */
+    private static Path newFile(MinecraftServer server) {
+        Path dataFolder = DimensionType.getStorageFolder(Level.OVERWORLD, server.getWorldPath(LevelResource.ROOT)).resolve("data");
+        return TYPE.id().withSuffix(".dat").resolveAgainst(dataFolder);
+    }
+
+    /** @return true if no tent has been created or mapped yet */
+    private boolean isEmpty() {
+        return tentId == 0 && tentIdMap.isEmpty();
+    }
+
+    /**
+     * Reads tent data saved by 1.21.1 and earlier, which used {@code <world>/data/nomadictents.dat}.
+     * The 26.1 world upgrade only relocates vanilla files, so that file is still in the world's root data folder.
+     * The NBT layout is unchanged, so {@link #CODEC} can read it. The legacy file is left in place as a backup.
+     *
+     * @return the legacy data, or null if there is none or it cannot be read
+     */
+    @Nullable
+    private static NTSavedData readLegacy(MinecraftServer server, SavedDataStorage storage) {
+        Path legacyFile = server.getWorldPath(LevelResource.DATA).resolve(LEGACY_FILE_NAME);
+        if (!Files.isRegularFile(legacyFile)) {
+            return null;
         }
-        nbt.put(S_TENTS, tagList);
-        // write tent id
-        nbt.putInt(S_TENT_ID, tentId);
-        return nbt;
+        try {
+            CompoundTag root = storage.readTagFromDisk(legacyFile, null, 0);
+            Tag dataTag = root.get("data");
+            if (dataTag == null) {
+                NomadicTents.LOGGER.error("Legacy tent data {} has no 'data' tag; not migrated", legacyFile);
+                return null;
+            }
+            NTSavedData data = CODEC.parse(NbtOps.INSTANCE, dataTag)
+                    .resultOrPartial(error -> NomadicTents.LOGGER.error("Failed to parse legacy tent data {}: {}", legacyFile, error))
+                    .orElse(null);
+            if (data != null) {
+                NomadicTents.LOGGER.info("Migrated {} tent(s) from legacy {} (next tent id {})",
+                        data.tentIdMap.size(), legacyFile, data.tentId + 1);
+            }
+            return data;
+        } catch (IOException | RuntimeException e) {
+            NomadicTents.LOGGER.error("Failed to read legacy tent data {}", legacyFile, e);
+            return null;
+        }
     }
 
     public UUID getOrCreateUuid(final MinecraftServer server, final int tentId) {
@@ -78,11 +139,11 @@ public class NTSavedData extends SavedData {
         if (!tentIdMap.containsKey(tentId)) {
             // create world uuid that is not already in use
             UUID uuid;
-            ResourceLocation dimension;
+            Identifier dimension;
             ResourceKey<Level> worldKey;
             do {
                 uuid = UUID.randomUUID();
-                dimension = ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, uuid.toString());
+                dimension = Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, uuid.toString());
                 worldKey = ResourceKey.create(Registries.DIMENSION, dimension);
             } while (server.levelKeys().contains(worldKey));
             // add uuid to the map
@@ -95,7 +156,7 @@ public class NTSavedData extends SavedData {
 
     public ResourceKey<Level> getOrCreateKey(final MinecraftServer server, final int tentId) {
         UUID uuid = getOrCreateUuid(server, tentId);
-        ResourceLocation dimension = ResourceLocation.fromNamespaceAndPath(NomadicTents.MOD_ID, uuid.toString());
+        Identifier dimension = Identifier.fromNamespaceAndPath(NomadicTents.MOD_ID, uuid.toString());
         return ResourceKey.create(Registries.DIMENSION, dimension);
     }
 
